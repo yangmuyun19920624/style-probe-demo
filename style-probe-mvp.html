@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>测测你的隐藏装修人格</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Outfit', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            coral: '#FF6B6B',
+            mint: '#4ECDC4',
+            cream: '#FFF8F0',
+            charcoal: '#2D3436',
+            slate: '#636E72',
+            gold: '#F4D03F',
+            purple: '#9B59B6',
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- React & Framer Motion -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/framer-motion@11.0.8/dist/framer-motion.js"></script>
+  
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      font-family: 'Outfit', 'Noto Sans SC', system-ui, sans-serif;
+      overflow: hidden;
+    }
+    
+    .phone-frame {
+      width: 390px;
+      height: 844px;
+      background: #000;
+      border-radius: 50px;
+      padding: 12px;
+      box-shadow: 
+        0 50px 100px -20px rgba(0, 0, 0, 0.5),
+        0 30px 60px -30px rgba(0, 0, 0, 0.5),
+        inset 0 0 0 2px rgba(255,255,255,0.1);
+    }
+    
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      background: #FFF8F0;
+      border-radius: 40px;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .notch {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 34px;
+      background: #000;
+      border-radius: 0 0 20px 20px;
+      z-index: 100;
+    }
+    
+    .gradient-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 50%;
+      background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 100%);
+      pointer-events: none;
+      border-radius: 0 0 16px 16px;
+    }
+    
+    .card-shadow {
+      box-shadow: 
+        0 20px 60px rgba(0,0,0,0.3),
+        0 10px 20px rgba(0,0,0,0.2);
+    }
+    
+    .stamp-overlay {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-15deg);
+      font-size: 60px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      padding: 10px 30px;
+      border-radius: 12px;
+      border: 6px solid;
+      opacity: 0;
+      pointer-events: none;
+    }
+    
+    .stamp-like {
+      color: #4ECDC4;
+      border-color: #4ECDC4;
+      background: rgba(78, 205, 196, 0.1);
+    }
+    
+    .stamp-pass {
+      color: #FF6B6B;
+      border-color: #FF6B6B;
+      background: rgba(255, 107, 107, 0.1);
+    }
+    
+    .vs-badge {
+      background: linear-gradient(135deg, #FF6B6B 0%, #ee5a5a 100%);
+      box-shadow: 0 4px 20px rgba(255, 107, 107, 0.4);
+    }
+    
+    .personality-card {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    }
+    
+    .glow-text {
+      text-shadow: 0 0 20px rgba(244, 208, 63, 0.5);
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    
+    .shimmer {
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      background-size: 200% 100%;
+      animation: shimmer 2s infinite;
+    }
+    
+    .progress-bar-fill {
+      background: linear-gradient(90deg, #4ECDC4 0%, #44A08D 100%);
+    }
+    
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0,0,0,0.1);
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0,0,0,0.3);
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useCallback, useMemo } = React;
+    const { motion, AnimatePresence, useMotionValue, useTransform } = Motion;
+
+    // ==================== P1: 风格探测数据 ====================
+    // Stage 1: 广角散射 - 5张视觉反差极大的风格切片（固定展示）
+    const STAGE1_CARDS = [
+      {
+        id: "S1-01",
+        title: "现代极简",
+        titleEn: "Modern Minimalist",
+        desc: "纯白空间、线性轨道灯、极致留白",
+        tags: { style: "极简", temperature: "冷", complexity: "低" },
+        group: "cool",
+        img: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=800&q=80"
+      },
+      {
+        id: "S1-02",
+        title: "复古浓郁",
+        titleEn: "Vintage Rich",
+        desc: "深胡桃木、墨绿丝绒沙发、黄铜台灯",
+        tags: { style: "复古", temperature: "暖", complexity: "高" },
+        group: "rich",
+        img: "https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?w=800&q=80"
+      },
+      {
+        id: "S1-03",
+        title: "日式原木",
+        titleEn: "Japanese Wood",
+        desc: "浅色原木、白墙、干净禅意",
+        tags: { style: "日式", temperature: "暖", complexity: "低" },
+        group: "soft",
+        img: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=800&q=80"
+      },
+      {
+        id: "S1-04",
+        title: "工业硬朗",
+        titleEn: "Industrial Loft",
+        desc: "裸露混凝土、黑铁框架、做旧皮革",
+        tags: { style: "工业", temperature: "冷", complexity: "中" },
+        group: "cool",
+        img: "https://images.unsplash.com/photo-1600585152220-90363fe7e115?w=800&q=80"
+      },
+      {
+        id: "S1-05",
+        title: "法式轻奢",
+        titleEn: "French Luxury",
+        desc: "石膏线、水晶吊灯、大理石壁炉",
+        tags: { style: "法式", temperature: "暖", complexity: "高" },
+        group: "rich",
+        img: "https://images.unsplash.com/photo-1600607687644-c7171b42498f?w=800&q=80"
+      }
+    ];
+
+    // Stage 2: 动态验证 - 基于用户Stage1偏好动态选择的验证图
+    const STAGE2_POOL = {
+      // 冷峻派验证图
+      cool: [
+        {
+          id: "S2-C01",
+          title: "黑白灰调",
+          titleEn: "Monochrome",
+          desc: "极致黑白配色、几何线条、金属质感",
+          tags: { style: "现代", temperature: "冷", complexity: "低" },
+          group: "cool",
+          img: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&q=80"
+        },
+        {
+          id: "S2-C02",
+          title: "北欧清冷",
+          titleEn: "Nordic Cool",
+          desc: "浅灰墙面、原木地板、简约家具",
+          tags: { style: "北欧", temperature: "冷", complexity: "低" },
+          group: "cool",
+          img: "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=800&q=80"
+        },
+        {
+          id: "S2-C03",
+          title: "设计师椅",
+          titleEn: "Designer Chair",
+          desc: "素净空间中一把抢眼的设计师单椅",
+          tags: { style: "现代", temperature: "冷", complexity: "低" },
+          group: "cool",
+          img: "https://images.unsplash.com/photo-1567016432779-094069958ea5?w=800&q=80"
+        }
+      ],
+      // 温润派验证图
+      soft: [
+        {
+          id: "S2-S01",
+          title: "奶油法式",
+          titleEn: "Cream French",
+          desc: "暖白色调、柔和曲线、羊羔绒面料",
+          tags: { style: "奶油", temperature: "暖", complexity: "中" },
+          group: "soft",
+          img: "https://images.unsplash.com/photo-1618219908412-a29a1bb7b86e?w=800&q=80"
+        },
+        {
+          id: "S2-S02",
+          title: "侘寂自然",
+          titleEn: "Wabi-Sabi",
+          desc: "微水泥墙、干枝装饰、亚麻质感",
+          tags: { style: "侘寂", temperature: "暖", complexity: "中" },
+          group: "soft",
+          img: "https://images.unsplash.com/photo-1616047006789-b7af5afb8c20?w=800&q=80"
+        },
+        {
+          id: "S2-S03",
+          title: "暖木之家",
+          titleEn: "Warm Wood",
+          desc: "大面积木质、柔软布艺、暖色灯光",
+          tags: { style: "温馨", temperature: "暖", complexity: "低" },
+          group: "soft",
+          img: "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=800&q=80"
+        }
+      ],
+      // 浓郁派验证图
+      rich: [
+        {
+          id: "S2-R01",
+          title: "英伦复古",
+          titleEn: "British Vintage",
+          desc: "深色木质墙板、皮质沙发、复古挂画",
+          tags: { style: "复古", temperature: "暖", complexity: "高" },
+          group: "rich",
+          img: "https://images.unsplash.com/photo-1600121848594-d8644e57abab?w=800&q=80"
+        },
+        {
+          id: "S2-R02",
+          title: "波西米亚",
+          titleEn: "Bohemian",
+          desc: "异域地毯、彩色靠枕、藤编元素",
+          tags: { style: "波西米亚", temperature: "暖", complexity: "高" },
+          group: "rich",
+          img: "https://images.unsplash.com/photo-1615529182904-14819c35db37?w=800&q=80"
+        },
+        {
+          id: "S2-R03",
+          title: "艺术沙龙",
+          titleEn: "Art Salon",
+          desc: "深色调、艺术品陈列、雕塑感家具",
+          tags: { style: "艺术", temperature: "暖", complexity: "高" },
+          group: "rich",
+          img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80"
+        }
+      ]
+    };
+
+    // 计算用户Stage1偏好的权重
+    const calculateStage1Preference = (likes) => {
+      const weights = { cool: 0, soft: 0, rich: 0 };
+      likes.forEach(card => {
+        weights[card.group] += 1;
+      });
+      
+      // 按权重排序返回偏好顺序
+      const sorted = Object.entries(weights)
+        .sort((a, b) => b[1] - a[1])
+        .map(([group]) => group);
+      
+      return {
+        primary: sorted[0],    // 主偏好
+        secondary: sorted[1],   // 次偏好
+        weights
+      };
+    };
+
+    // 生成Stage2动态验证卡片
+    const generateStage2Cards = (preference) => {
+      const { primary, secondary, weights } = preference;
+      
+      // 如果没有明显偏好，混合三种风格
+      if (weights[primary] === 0) {
+        return [
+          STAGE2_POOL.cool[0],
+          STAGE2_POOL.soft[0],
+          STAGE2_POOL.rich[0]
+        ];
+      }
+      
+      // 主偏好2张 + 次偏好1张
+      const primaryCards = STAGE2_POOL[primary].slice(0, 2);
+      const secondaryCard = STAGE2_POOL[secondary][0];
+      
+      // 洗牌让体验不那么机械
+      const cards = [...primaryCards, secondaryCard];
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+      
+      return cards;
+    };
+
+    // P1 AI Comments - 动态调频体验
+    const P1_AI_COMMENTS = {
+      stage1: [
+        { trigger: 0, text: "嘿！别动脑子，凭直觉选！哪怕只喜欢图里的一盏灯也可以右滑哦~ 🚀" },
+        { trigger: 2, text: "有意思...继续选，我在分析你的审美波长 📡" },
+        { trigger: 4, text: "Stage1数据收集完毕，正在调整雷达... 🎯" }
+      ],
+      stage2: {
+        enter: "✨ 嗯...我好像找到你的频率了，看看这几张是不是更对味？",
+        match: "看来我猜对了！你的审美DNA正在解锁... 🧬",
+        surprise: "咦？意外的选择！也许你比我想象的更复杂~ 🤔"
+      }
+    };
+    
+    // 总卡片数量（用于进度计算）
+    const TOTAL_CARDS = 8;
+
+    // ==================== P2: 权衡竞技场数据 ====================
+    const VS_QUESTIONS = {
+      cool: [
+        {
+          id: "Q1",
+          title: "收纳 vs 展示",
+          subtitle: "视觉丰富度 vs 维护懒惰度",
+          optionA: {
+            label: "极致收纳",
+            desc: "一切藏起来，表面干净利落",
+            img: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80",
+            value: "storage"
+          },
+          optionB: {
+            label: "陈列展示",
+            desc: "心爱之物都要摆出来欣赏",
+            img: "https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=600&q=80",
+            value: "display"
+          }
+        },
+        {
+          id: "Q2",
+          title: "社交 vs 私密",
+          subtitle: "开放达人 vs 独处充电",
+          optionA: {
+            label: "开放社交",
+            desc: "大客厅、开放厨房，朋友常来",
+            img: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600&q=80",
+            value: "social"
+          },
+          optionB: {
+            label: "私密空间",
+            desc: "独立书房、安静角落、个人天地",
+            img: "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=600&q=80",
+            value: "private"
+          }
+        },
+        {
+          id: "Q3",
+          title: "实用 vs 氛围",
+          subtitle: "高效耐用 vs 极致舒适",
+          optionA: {
+            label: "实用至上",
+            desc: "耐脏好打理，功能性第一",
+            img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&q=80",
+            value: "practical"
+          },
+          optionB: {
+            label: "氛围感",
+            desc: "灯光、香氛、质感，感受最重要",
+            img: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=600&q=80",
+            value: "atmosphere"
+          }
+        }
+      ],
+      soft: [
+        {
+          id: "Q1",
+          title: "收纳 vs 展示",
+          subtitle: "视觉丰富度 vs 维护懒惰度",
+          optionA: {
+            label: "隐形收纳",
+            desc: "全藏进柜子，保持画面干净",
+            img: "https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?w=600&q=80",
+            value: "storage"
+          },
+          optionB: {
+            label: "温馨陈列",
+            desc: "开放搁架放书籍、植物、小物件",
+            img: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600&q=80",
+            value: "display"
+          }
+        },
+        {
+          id: "Q2",
+          title: "社交 vs 私密",
+          subtitle: "开放达人 vs 独处充电",
+          optionA: {
+            label: "温馨聚会",
+            desc: "餐厅是家的中心，常有朋友围坐",
+            img: "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=600&q=80",
+            value: "social"
+          },
+          optionB: {
+            label: "治愈独处",
+            desc: "窝在沙发里看书，享受一个人的时光",
+            img: "https://images.unsplash.com/photo-1618219908412-a29a1bb7b86e?w=600&q=80",
+            value: "private"
+          }
+        },
+        {
+          id: "Q3",
+          title: "实用 vs 氛围",
+          subtitle: "高效耐用 vs 极致舒适",
+          optionA: {
+            label: "好打理",
+            desc: "简单耐用，不费心思维护",
+            img: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=600&q=80",
+            value: "practical"
+          },
+          optionB: {
+            label: "治愈氛围",
+            desc: "柔软地毯、暖光灯、舒适第一",
+            img: "https://images.unsplash.com/photo-1616047006789-b7af5afb8c20?w=600&q=80",
+            value: "atmosphere"
+          }
+        }
+      ],
+      rich: [
+        {
+          id: "Q1",
+          title: "收纳 vs 展示",
+          subtitle: "视觉丰富度 vs 维护懒惰度",
+          optionA: {
+            label: "精致收纳",
+            desc: "隐藏式收纳，保持优雅整洁",
+            img: "https://images.unsplash.com/photo-1600607687644-c7171b42498f?w=600&q=80",
+            value: "storage"
+          },
+          optionB: {
+            label: "艺术陈列",
+            desc: "收藏品、画作、vintage小物全展示",
+            img: "https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?w=600&q=80",
+            value: "display"
+          }
+        },
+        {
+          id: "Q2",
+          title: "社交 vs 私密",
+          subtitle: "开放达人 vs 独处充电",
+          optionA: {
+            label: "派对主人",
+            desc: "开放客厅、吧台，喜欢热闹",
+            img: "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=600&q=80",
+            value: "social"
+          },
+          optionB: {
+            label: "私人领地",
+            desc: "书房、雪茄房，享受独处品味",
+            img: "https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=600&q=80",
+            value: "private"
+          }
+        },
+        {
+          id: "Q3",
+          title: "实用 vs 氛围",
+          subtitle: "高效耐用 vs 极致舒适",
+          optionA: {
+            label: "品质耐用",
+            desc: "经典款式，经得起时间考验",
+            img: "https://images.unsplash.com/photo-1600585152220-90363fe7e115?w=600&q=80",
+            value: "practical"
+          },
+          optionB: {
+            label: "电影感氛围",
+            desc: "丝绒、黄铜、暖光，每天像住在电影里",
+            img: "https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?w=600&q=80",
+            value: "atmosphere"
+          }
+        }
+      ]
+    };
+
+    // P2 AI Comments (微吐槽风格)
+    const P2_AI_COMMENTS = {
+      Q1: {
+        storage: "哈！原来是个隐藏的整理控，表面平静内心丰富~ 🗄️",
+        display: "欣赏你的坦荡！敢把宝贝都晒出来的都是真勇士 ✨"
+      },
+      Q2: {
+        social: "社交达人本人！你家沙发估计没凉过 🎉",
+        private: "独处时光最珍贵，懂的都懂~ 🧘"
+      },
+      Q3: {
+        practical: "务实派！你一定是那个从不后悔买白沙发的人 💪",
+        atmosphere: "氛围感拉满！建议直接住进杂志里 🌙"
+      }
+    };
+
+    // ==================== P3: 人格诊断配置 ====================
+    const PERSONALITY_CONFIG = {
+      // 前缀由P1风格决定
+      prefix: {
+        cool: "理性冷峻",
+        soft: "治愈系",
+        rich: "复古浪漫"
+      },
+      // 核心名词由P2-Q2决定
+      core: {
+        social: "社交筑巢师",
+        private: "隐逸生活家"
+      },
+      // Slogan组合
+      slogans: {
+        "cool-social": "用设计语言，定义社交主场。",
+        "cool-private": "极简是表象，内心自有宇宙。",
+        "soft-social": "家是最温暖的聚会场所。",
+        "soft-private": "世界很吵，只有家是软的。",
+        "rich-social": "vintage不是怀旧，是品味社交。",
+        "rich-private": "每个角落都是时光的收藏。"
+      },
+      // 深度洞察模板
+      insights: {
+        "soft-private-storage-atmosphere": "你对外界的喧嚣并不感冒，更愿意在充满原木温情的空间里，把杂物藏进柜子，然后陷进柔软的沙发里独自充电。你是都市里的隐逸派。",
+        "soft-private-display-atmosphere": "你享受独处时光，喜欢被心爱之物环绕。开放式书架上的每一件小物，都是你内心世界的投射。",
+        "soft-social-storage-practical": "你的家是朋友们最爱来的地方，温馨却不凌乱。高效的收纳让你能随时迎接访客，而原木的温暖让每个人都想多待一会儿。",
+        "cool-private-storage-practical": "你追求极致的秩序感，每一件物品都有它的位置。简洁的空间是你思考的道场，效率是你的浪漫。",
+        "cool-social-display-atmosphere": "你的家是一个策展空间，每件展品都诉说着你的故事。朋友们来访时，总能发现新的惊喜。",
+        "rich-private-display-atmosphere": "你是时光的收藏家，每件vintage单品都承载着故事。在这个充满电影感的私人领地里，你活成了自己想要的样子。",
+        "rich-social-storage-practical": "你懂得在优雅与实用间找到平衡。精心布置的空间，既能承载日常生活，也能变身派对主场。"
+      }
+    };
+
+    // ==================== ICONS ====================
+    const HeartIcon = () => (
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+      </svg>
+    );
+
+    const XIcon = () => (
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    );
+
+    const SparklesIcon = () => (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+      </svg>
+    );
+
+    const HomeIcon = () => (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9,22 9,12 15,12 15,22"/>
+      </svg>
+    );
+
+    const SearchIcon = () => (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <circle cx="11" cy="11" r="8"/>
+        <path d="m21 21-4.3-4.3"/>
+      </svg>
+    );
+
+    // ==================== COMPONENTS ====================
+    
+    // Welcome Screen
+    const WelcomeScreen = ({ onStart }) => {
+      return (
+        <motion.div 
+          className="absolute inset-0 z-50 flex flex-col items-center justify-center px-8"
+          style={{ background: 'linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)' }}
+          initial={{ opacity: 1 }}
+          exit={{ opacity: 0, scale: 1.1 }}
+          transition={{ duration: 0.5 }}
+        >
+          {/* Decorative particles */}
+          <motion.div className="absolute top-20 left-8 text-3xl opacity-30"
+            animate={{ y: [0, -10, 0], rotate: [0, 10, 0] }}
+            transition={{ duration: 4, repeat: Infinity }}>✦</motion.div>
+          <motion.div className="absolute top-40 right-12 text-2xl opacity-20"
+            animate={{ y: [0, 8, 0] }}
+            transition={{ duration: 3, repeat: Infinity, delay: 0.5 }}>◇</motion.div>
+          <motion.div className="absolute bottom-40 left-12 text-4xl opacity-20"
+            animate={{ rotate: [0, 360] }}
+            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}>✧</motion.div>
+          
+          {/* Main Content */}
+          <motion.div 
+            className="text-center"
+            initial={{ y: 30, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.2 }}
+          >
+            <motion.div 
+              className="text-6xl mb-6"
+              animate={{ scale: [1, 1.1, 1] }}
+              transition={{ duration: 2, repeat: Infinity }}
+            >
+              🏠
+            </motion.div>
+            
+            <h1 className="text-3xl font-bold text-white mb-3 tracking-tight">
+              测测你的<br/>
+              <span className="text-gold glow-text">隐藏装修人格</span>
+            </h1>
+            
+            <p className="text-white/60 text-sm mb-8 max-w-[260px] mx-auto leading-relaxed">
+              8张美图滑一滑，3个抉择选一选<br/>
+              AI帮你揭秘潜意识里的家
+            </p>
+            
+            <div className="flex items-center justify-center gap-6 mb-10 text-white/40 text-xs">
+              <div className="flex flex-col items-center">
+                <span className="text-2xl mb-1">👈</span>
+                <span>无感跳过</span>
+              </div>
+              <div className="w-px h-8 bg-white/20"/>
+              <div className="flex flex-col items-center">
+                <span className="text-2xl mb-1">👉</span>
+                <span>心动右滑</span>
+              </div>
+            </div>
+          </motion.div>
+          
+          <motion.button
+            onClick={onStart}
+            className="relative px-10 py-4 bg-gradient-to-r from-gold to-yellow-500 text-charcoal font-bold text-lg rounded-full overflow-hidden shadow-lg"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            initial={{ y: 30, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.4 }}
+          >
+            <span className="relative z-10">开始探索 ✨</span>
+          </motion.button>
+          
+          <motion.p 
+            className="mt-6 text-white/30 text-xs"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.6 }}
+          >
+            仅需1分钟 · 无需注册
+          </motion.p>
+        </motion.div>
+      );
+    };
+
+    // AI Bubble Component
+    const AIBubble = ({ message, show }) => (
+      <AnimatePresence>
+        {show && (
+          <motion.div
+            className="absolute top-16 left-4 right-4 z-40"
+            initial={{ opacity: 0, y: -20, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 300, damping: 25 }}
+          >
+            <div className="flex items-start gap-3">
+              <motion.div 
+                className="w-10 h-10 rounded-full bg-gradient-to-br from-purple to-pink-500 flex items-center justify-center text-lg flex-shrink-0 shadow-lg"
+                animate={{ scale: [1, 1.1, 1] }}
+                transition={{ duration: 2, repeat: Infinity }}
+              >
+                🤖
+              </motion.div>
+              <div className="bg-white rounded-2xl rounded-tl-sm px-4 py-3 shadow-xl max-w-[260px]">
+                <p className="text-charcoal text-sm leading-relaxed">{message}</p>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    );
+
+    // P1: Style Card Component
+    const StyleCard = ({ card, index, onSwipe, isTop, totalRemaining }) => {
+      const x = useMotionValue(0);
+      const rotate = useTransform(x, [-200, 200], [-25, 25]);
+      const likeOpacity = useTransform(x, [0, 100], [0, 1]);
+      const passOpacity = useTransform(x, [-100, 0], [1, 0]);
+      
+      const [imgSrc, setImgSrc] = useState(card.img);
+      const [isExiting, setIsExiting] = useState(false);
+      const [exitDirection, setExitDirection] = useState(null);
+      
+      const handleDragEnd = (event, info) => {
+        const threshold = 100;
+        if (info.offset.x > threshold || info.velocity.x > 500) {
+          setExitDirection('right');
+          setIsExiting(true);
+          setTimeout(() => onSwipe('like', card), 300);
+        } else if (info.offset.x < -threshold || info.velocity.x < -500) {
+          setExitDirection('left');
+          setIsExiting(true);
+          setTimeout(() => onSwipe('pass', card), 300);
+        }
+      };
+      
+      const handleButtonSwipe = (direction) => {
+        setExitDirection(direction === 'like' ? 'right' : 'left');
+        setIsExiting(true);
+        setTimeout(() => onSwipe(direction, card), 300);
+      };
+      
+      useEffect(() => {
+        if (isTop) window.currentCardSwipe = handleButtonSwipe;
+      }, [isTop]);
+      
+      const exitX = exitDirection === 'right' ? 500 : -500;
+      const exitRotate = exitDirection === 'right' ? 30 : -30;
+      
+      return (
+        <motion.div
+          className="absolute w-full h-full"
+          style={{ zIndex: totalRemaining - index, scale: 1 - index * 0.05, y: index * 8 }}
+          animate={isExiting ? { x: exitX, rotate: exitRotate, opacity: 0, transition: { duration: 0.3 } } : {}}
+        >
+          <motion.div
+            className="absolute w-full h-full cursor-grab active:cursor-grabbing"
+            drag={isTop ? "x" : false}
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={1}
+            onDragEnd={handleDragEnd}
+            style={{ x, rotate }}
+          >
+            <div className="relative w-full h-full rounded-3xl overflow-hidden card-shadow bg-charcoal">
+              <img 
+                src={imgSrc}
+                alt={card.title}
+                className="absolute inset-0 w-full h-full object-cover"
+                onError={() => setImgSrc("https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=800&q=80")}
+              />
+              <div className="gradient-overlay" />
+              
+              <motion.div className="stamp-overlay stamp-like" style={{ opacity: likeOpacity }}>心动</motion.div>
+              <motion.div className="stamp-overlay stamp-pass" style={{ opacity: passOpacity }}>跳过</motion.div>
+              
+              <div className="absolute bottom-0 left-0 right-0 p-5 text-white z-10">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-xl font-bold">{card.title}</span>
+                  <span className="text-sm text-white/60">{card.titleEn}</span>
+                </div>
+                <p className="text-sm text-white/80">{card.desc}</p>
+              </div>
+              
+              <div className="absolute top-4 right-4 px-3 py-1 bg-black/30 backdrop-blur-sm rounded-full text-white text-sm font-medium">
+                {card.id}
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      );
+    };
+
+    // P1: Style Probe Screen - 两阶段动态出题
+    const StyleProbeScreen = ({ onComplete, onCardSwipe, cards, setCards, likes, stage, onStageTransition }) => {
+      const [currentAIMessage, setCurrentAIMessage] = useState(null);
+      const [showAI, setShowAI] = useState(false);
+      const [stageIndicator, setStageIndicator] = useState(null);
+      
+      // 计算当前进度
+      const stage1Count = STAGE1_CARDS.length;
+      const stage2Count = TOTAL_CARDS - stage1Count;
+      const currentIndex = stage === 1 
+        ? stage1Count - cards.length 
+        : stage1Count + (stage2Count - cards.length);
+      const progress = (currentIndex / TOTAL_CARDS) * 100;
+      
+      // Stage1 AI Comments
+      useEffect(() => {
+        if (stage === 1) {
+          const comment = P1_AI_COMMENTS.stage1.find(c => c.trigger === currentIndex);
+          if (comment) {
+            setCurrentAIMessage(comment.text);
+            setShowAI(true);
+            const timer = setTimeout(() => setShowAI(false), 4000);
+            return () => clearTimeout(timer);
+          }
+        }
+      }, [currentIndex, stage]);
+      
+      // Stage2 入场提示
+      useEffect(() => {
+        if (stage === 2 && currentIndex === stage1Count) {
+          setCurrentAIMessage(P1_AI_COMMENTS.stage2.enter);
+          setShowAI(true);
+          setStageIndicator("🎯 AI调频模式");
+          const timer = setTimeout(() => {
+            setShowAI(false);
+            setStageIndicator(null);
+          }, 4000);
+          return () => clearTimeout(timer);
+        }
+      }, [stage, currentIndex]);
+      
+      const handleSwipe = useCallback((direction, card) => {
+        onCardSwipe(direction, card);
+        setCards(prev => prev.slice(0, -1));
+        
+        // Stage2中的动态反馈
+        if (stage === 2 && direction === 'like') {
+          const preference = calculateStage1Preference(likes);
+          if (card.group === preference.primary) {
+            setCurrentAIMessage(P1_AI_COMMENTS.stage2.match);
+          } else {
+            setCurrentAIMessage(P1_AI_COMMENTS.stage2.surprise);
+          }
+          setShowAI(true);
+          setTimeout(() => setShowAI(false), 2500);
+        }
+        
+        if (cards.length === 1) {
+          if (stage === 1) {
+            // Stage1完成，触发Stage2
+            setTimeout(() => onStageTransition(), 500);
+          } else {
+            // Stage2完成，进入结果
+            setTimeout(() => onComplete(), 500);
+          }
+        }
+      }, [cards, likes, onCardSwipe, onComplete, onStageTransition, setCards, stage]);
+      
+      const handleButtonSwipe = (direction) => {
+        if (window.currentCardSwipe) window.currentCardSwipe(direction);
+      };
+      
+      return (
+        <div className="absolute inset-0 flex flex-col bg-cream">
+          {/* Top Bar */}
+          <div className="pt-10 px-4 z-30">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2 text-charcoal">
+                <span className="text-xl">{stage === 1 ? '🎨' : '🎯'}</span>
+                <span className="font-semibold text-sm">
+                  {stage === 1 ? '风格探测' : 'AI调频中'}
+                </span>
+                {stage === 2 && (
+                  <motion.span 
+                    className="ml-1 px-2 py-0.5 bg-mint/20 text-mint text-xs rounded-full"
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                  >
+                    为你精选
+                  </motion.span>
+                )}
+              </div>
+              <div className="text-sm font-medium text-charcoal/60">
+                {currentIndex + 1} / {TOTAL_CARDS}
+              </div>
+            </div>
+            <div className="h-1.5 rounded-full bg-black/10 overflow-hidden">
+              <motion.div 
+                className="h-full rounded-full progress-bar-fill"
+                initial={{ width: 0 }}
+                animate={{ width: `${progress}%` }}
+              />
+            </div>
+            {/* Stage indicator */}
+            <div className="flex gap-2 mt-2">
+              <div className={`h-1 flex-1 rounded-full ${currentIndex < stage1Count ? 'bg-coral' : 'bg-coral/30'}`}>
+                <motion.div 
+                  className="h-full rounded-full bg-coral"
+                  style={{ width: stage === 1 ? `${(currentIndex / stage1Count) * 100}%` : '100%' }}
+                />
+              </div>
+              <div className={`h-1 flex-1 rounded-full ${stage === 2 ? 'bg-mint' : 'bg-black/10'}`}>
+                {stage === 2 && (
+                  <motion.div 
+                    className="h-full rounded-full bg-mint"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${((currentIndex - stage1Count) / stage2Count) * 100}%` }}
+                  />
+                )}
+              </div>
+            </div>
+            <div className="flex justify-between text-xs mt-1 text-charcoal/40">
+              <span>广角探测</span>
+              <span>精准验证</span>
+            </div>
+          </div>
+          
+          <AIBubble message={currentAIMessage} show={showAI} />
+          
+          {/* Stage Transition Overlay */}
+          <AnimatePresence>
+            {stageIndicator && (
+              <motion.div
+                className="absolute top-1/3 left-0 right-0 z-40 flex justify-center"
+                initial={{ opacity: 0, scale: 0.5 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.5 }}
+              >
+                <div className="px-6 py-3 bg-charcoal text-white rounded-full font-semibold shadow-xl">
+                  {stageIndicator}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+          
+          {/* Card Stack */}
+          <div className="flex-1 relative mx-4 mt-4 mb-4">
+            {cards.map((card, index) => (
+              <StyleCard
+                key={card.id}
+                card={card}
+                index={cards.length - 1 - index}
+                isTop={index === cards.length - 1}
+                totalRemaining={cards.length}
+                onSwipe={handleSwipe}
+              />
+            ))}
+          </div>
+          
+          {/* Bottom Controls */}
+          <div className="pb-8 flex justify-center gap-8">
+            <motion.button
+              onClick={() => handleButtonSwipe('pass')}
+              className="w-16 h-16 rounded-full bg-white border-2 border-coral text-coral flex items-center justify-center shadow-lg"
+              whileTap={{ scale: 0.9 }}
+            >
+              <XIcon />
+            </motion.button>
+            <motion.button
+              onClick={() => handleButtonSwipe('like')}
+              className="w-16 h-16 rounded-full bg-gradient-to-br from-mint to-teal-400 text-white flex items-center justify-center shadow-lg"
+              whileTap={{ scale: 0.9 }}
+            >
+              <HeartIcon />
+            </motion.button>
+          </div>
+        </div>
+      );
+    };
+
+    // P1 to P2 Transition Screen
+    const TransitionScreen = ({ userGroup, onContinue }) => {
+      const groupNames = { cool: "冷峻派", soft: "温润派", rich: "浓郁派" };
+      const groupEmoji = { cool: "🧊", soft: "🌿", rich: "🍷" };
+      
+      return (
+        <motion.div 
+          className="absolute inset-0 z-50 flex flex-col items-center justify-center px-8"
+          style={{ background: 'linear-gradient(180deg, #2D3436 0%, #000 100%)' }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+        >
+          <motion.div
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ delay: 0.2, type: "spring" }}
+            className="text-6xl mb-6"
+          >
+            {groupEmoji[userGroup]}
+          </motion.div>
+          
+          <motion.h2
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.4 }}
+            className="text-2xl font-bold text-white mb-2"
+          >
+            初步判断你是...
+          </motion.h2>
+          
+          <motion.p
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.5 }}
+            className="text-gold text-xl font-semibold mb-6"
+          >
+            {groupNames[userGroup]}
+          </motion.p>
+          
+          <motion.p
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.6 }}
+            className="text-white/60 text-center text-sm mb-10 max-w-[260px]"
+          >
+            接下来3道生活抉择题<br/>
+            让我更深入地了解你~
+          </motion.p>
+          
+          <motion.button
+            onClick={onContinue}
+            className="px-8 py-3 bg-white text-charcoal font-semibold rounded-full"
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.8 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            继续探索 →
+          </motion.button>
+        </motion.div>
+      );
+    };
+
+    // P2: VS Question Screen
+    const VSQuestionScreen = ({ question, questionIndex, totalQuestions, userGroup, onSelect }) => {
+      const [selected, setSelected] = useState(null);
+      const [showAI, setShowAI] = useState(false);
+      const [aiMessage, setAiMessage] = useState("");
+      
+      const handleSelect = (option, value) => {
+        setSelected(option);
+        setAiMessage(P2_AI_COMMENTS[question.id][value]);
+        setShowAI(true);
+        
+        setTimeout(() => {
+          setShowAI(false);
+          setTimeout(() => onSelect(question.id, value), 300);
+        }, 2000);
+      };
+      
+      const progress = ((questionIndex + 1) / totalQuestions) * 100;
+      
+      return (
+        <motion.div 
+          className="absolute inset-0 flex flex-col bg-cream"
+          initial={{ opacity: 0, x: 50 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -50 }}
+        >
+          {/* Top Bar */}
+          <div className="pt-10 px-4 z-30">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2 text-charcoal">
+                <span className="text-xl">⚖️</span>
+                <span className="font-semibold text-sm">权衡竞技场</span>
+              </div>
+              <div className="text-sm font-medium text-charcoal/60">
+                {questionIndex + 1} / {totalQuestions}
+              </div>
+            </div>
+            <div className="h-1.5 rounded-full bg-black/10 overflow-hidden">
+              <motion.div 
+                className="h-full rounded-full bg-gradient-to-r from-coral to-pink-500"
+                initial={{ width: 0 }}
+                animate={{ width: `${progress}%` }}
+              />
+            </div>
+          </div>
+          
+          {/* Question Title */}
+          <div className="text-center px-4 mt-6 mb-4">
+            <h2 className="text-xl font-bold text-charcoal mb-1">{question.title}</h2>
+            <p className="text-sm text-slate">{question.subtitle}</p>
+          </div>
+          
+          <AIBubble message={aiMessage} show={showAI} />
+          
+          {/* VS Options */}
+          <div className="flex-1 px-4 flex flex-col gap-4 pb-4">
+            {/* Option A */}
+            <motion.button
+              onClick={() => !selected && handleSelect('A', question.optionA.value)}
+              className={`relative flex-1 rounded-2xl overflow-hidden shadow-lg transition-all ${
+                selected === 'A' ? 'ring-4 ring-mint scale-[1.02]' : 
+                selected === 'B' ? 'opacity-50 scale-95' : ''
+              }`}
+              whileTap={!selected ? { scale: 0.98 } : {}}
+              disabled={!!selected}
+            >
+              <img 
+                src={question.optionA.img}
+                alt={question.optionA.label}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-4 text-white text-left">
+                <div className="text-lg font-bold">{question.optionA.label}</div>
+                <div className="text-sm text-white/80">{question.optionA.desc}</div>
+              </div>
+              {selected === 'A' && (
+                <motion.div 
+                  className="absolute top-4 right-4 w-10 h-10 bg-mint rounded-full flex items-center justify-center"
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                >
+                  ✓
+                </motion.div>
+              )}
+            </motion.button>
+            
+            {/* VS Badge */}
+            <div className="relative h-0 flex items-center justify-center z-10">
+              <div className="vs-badge w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-xl">
+                VS
+              </div>
+            </div>
+            
+            {/* Option B */}
+            <motion.button
+              onClick={() => !selected && handleSelect('B', question.optionB.value)}
+              className={`relative flex-1 rounded-2xl overflow-hidden shadow-lg transition-all ${
+                selected === 'B' ? 'ring-4 ring-mint scale-[1.02]' : 
+                selected === 'A' ? 'opacity-50 scale-95' : ''
+              }`}
+              whileTap={!selected ? { scale: 0.98 } : {}}
+              disabled={!!selected}
+            >
+              <img 
+                src={question.optionB.img}
+                alt={question.optionB.label}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-4 text-white text-left">
+                <div className="text-lg font-bold">{question.optionB.label}</div>
+                <div className="text-sm text-white/80">{question.optionB.desc}</div>
+              </div>
+              {selected === 'B' && (
+                <motion.div 
+                  className="absolute top-4 right-4 w-10 h-10 bg-mint rounded-full flex items-center justify-center"
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                >
+                  ✓
+                </motion.div>
+              )}
+            </motion.button>
+          </div>
+        </motion.div>
+      );
+    };
+
+    // P3: Result Screen
+    const ResultScreen = ({ userGroup, vsAnswers, onCTA }) => {
+      const prefix = PERSONALITY_CONFIG.prefix[userGroup];
+      const core = PERSONALITY_CONFIG.core[vsAnswers.Q2];
+      const title = `${prefix}${core}`;
+      const sloganKey = `${userGroup}-${vsAnswers.Q2}`;
+      const slogan = PERSONALITY_CONFIG.slogans[sloganKey] || "你的家，你做主。";
+      
+      // Generate insight
+      const insightKey = `${userGroup}-${vsAnswers.Q2}-${vsAnswers.Q1}-${vsAnswers.Q3}`;
+      const insight = PERSONALITY_CONFIG.insights[insightKey] || 
+        `你是${prefix}${core}，在家的每个角落都能感受到你独特的审美品味。${vsAnswers.Q1 === 'storage' ? '整洁有序是你的生活哲学，' : '陈列展示是你的表达方式，'}${vsAnswers.Q3 === 'practical' ? '实用至上让生活更从容。' : '氛围感让每一刻都值得珍藏。'}`;
+      
+      const groupEmoji = { cool: "🧊", soft: "🌿", rich: "🍷" };
+      const groupTextColor = { 
+        cool: "#60A5FA",   // 蓝色
+        soft: "#FBBF24",   // 暖黄
+        rich: "#F472B6"    // 玫红
+      };
+      
+      return (
+        <motion.div 
+          className="absolute inset-0 z-50 flex flex-col personality-card overflow-y-auto"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+        >
+          {/* Header */}
+          <div className="pt-14 px-6 pb-8 text-center">
+            <motion.div
+              initial={{ scale: 0, rotate: -180 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ delay: 0.3, type: "spring" }}
+              className="text-5xl mb-4"
+            >
+              {groupEmoji[userGroup]}
+            </motion.div>
+            
+            <motion.div
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.5 }}
+              className="mb-2"
+            >
+              <span className="text-white/60 text-sm">你的装修人格是</span>
+            </motion.div>
+            
+            <motion.h1
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.6 }}
+              className="text-2xl font-bold mb-3"
+              style={{ color: groupTextColor[userGroup] }}
+            >
+              【{title}】
+            </motion.h1>
+            
+            <motion.p
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.7 }}
+              className="text-gold text-lg italic"
+            >
+              "{slogan}"
+            </motion.p>
+          </div>
+          
+          {/* Insight Card */}
+          <motion.div 
+            className="mx-5 mb-6"
+            initial={{ y: 30, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.9 }}
+          >
+            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/10">
+              <div className="flex items-center gap-2 text-gold mb-3">
+                <SparklesIcon />
+                <span className="font-semibold text-sm">深度洞察</span>
+              </div>
+              <p className="text-white/80 text-sm leading-relaxed">{insight}</p>
+            </div>
+          </motion.div>
+          
+          {/* Stats */}
+          <motion.div 
+            className="mx-5 mb-6 grid grid-cols-3 gap-3"
+            initial={{ y: 30, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 1 }}
+          >
+            <div className="bg-white/5 rounded-xl p-3 text-center">
+              <div className="text-2xl mb-1">{vsAnswers.Q1 === 'storage' ? '🗄️' : '🖼️'}</div>
+              <div className="text-white/60 text-xs">{vsAnswers.Q1 === 'storage' ? '收纳派' : '展示派'}</div>
+            </div>
+            <div className="bg-white/5 rounded-xl p-3 text-center">
+              <div className="text-2xl mb-1">{vsAnswers.Q2 === 'social' ? '🎉' : '🧘'}</div>
+              <div className="text-white/60 text-xs">{vsAnswers.Q2 === 'social' ? '社交达人' : '独处爱好者'}</div>
+            </div>
+            <div className="bg-white/5 rounded-xl p-3 text-center">
+              <div className="text-2xl mb-1">{vsAnswers.Q3 === 'practical' ? '🔧' : '🕯️'}</div>
+              <div className="text-white/60 text-xs">{vsAnswers.Q3 === 'practical' ? '实用主义' : '氛围感控'}</div>
+            </div>
+          </motion.div>
+          
+          {/* CTA Section */}
+          <motion.div 
+            className="mx-5 mt-auto mb-8"
+            initial={{ y: 30, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 1.2 }}
+          >
+            <div className="bg-gradient-to-r from-gold/20 to-yellow-500/20 rounded-2xl p-5 border border-gold/30 mb-4">
+              <p className="text-white text-center text-sm mb-4">
+                想看看这种风格在<span className="text-gold font-semibold">你家</span>到底能不能落地？
+              </p>
+              <button
+                onClick={onCTA}
+                className="w-full py-4 bg-gradient-to-r from-gold to-yellow-500 text-charcoal font-bold rounded-xl flex items-center justify-center gap-2 shadow-lg"
+              >
+                <SearchIcon />
+                搜索我的户型，一键试装
+              </button>
+            </div>
+            
+            <p className="text-center text-white/40 text-xs">
+              支持全国300+城市，10000+小区
+            </p>
+          </motion.div>
+        </motion.div>
+      );
+    };
+
+    // ==================== P4: 效果图生成配置 ====================
+    const EFFECT_IMAGES = {
+      cool: {
+        living: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=800&q=80",
+        bedroom: "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=800&q=80",
+        kitchen: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800&q=80"
+      },
+      soft: {
+        living: "https://images.unsplash.com/photo-1618219908412-a29a1bb7b86e?w=800&q=80",
+        bedroom: "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=800&q=80",
+        kitchen: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800&q=80"
+      },
+      rich: {
+        living: "https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?w=800&q=80",
+        bedroom: "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=800&q=80",
+        kitchen: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800&q=80"
+      }
+    };
+
+    // P4: AI Generating Screen
+    const GeneratingScreen = ({ onComplete }) => {
+      const [progress, setProgress] = useState(0);
+      const [step, setStep] = useState(0);
+      
+      const steps = [
+        { text: "正在分析你的审美偏好...", icon: "🎨" },
+        { text: "匹配最适合的设计方案...", icon: "🔍" },
+        { text: "AI正在绘制你的梦想之家...", icon: "✨" },
+        { text: "渲染效果图中...", icon: "🖼️" }
+      ];
+      
+      useEffect(() => {
+        const progressInterval = setInterval(() => {
+          setProgress(prev => {
+            if (prev >= 100) {
+              clearInterval(progressInterval);
+              setTimeout(onComplete, 500);
+              return 100;
+            }
+            return prev + 2;
+          });
+        }, 80);
+        
+        const stepInterval = setInterval(() => {
+          setStep(prev => (prev + 1) % steps.length);
+        }, 1500);
+        
+        return () => {
+          clearInterval(progressInterval);
+          clearInterval(stepInterval);
+        };
+      }, [onComplete]);
+      
+      return (
+        <motion.div 
+          className="absolute inset-0 z-50 flex flex-col items-center justify-center px-8"
+          style={{ background: 'linear-gradient(180deg, #0f0f23 0%, #1a1a3e 50%, #2d1b4e 100%)' }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+        >
+          {/* Animated background particles */}
+          <div className="absolute inset-0 overflow-hidden">
+            {[...Array(20)].map((_, i) => (
+              <motion.div
+                key={i}
+                className="absolute w-1 h-1 bg-white/20 rounded-full"
+                style={{
+                  left: `${Math.random() * 100}%`,
+                  top: `${Math.random() * 100}%`,
+                }}
+                animate={{
+                  y: [-20, 20],
+                  opacity: [0.2, 0.5, 0.2],
+                }}
+                transition={{
+                  duration: 2 + Math.random() * 2,
+                  repeat: Infinity,
+                  delay: Math.random() * 2,
+                }}
+              />
+            ))}
+          </div>
+          
+          {/* Main content */}
+          <motion.div
+            className="text-7xl mb-8"
+            animate={{ 
+              scale: [1, 1.2, 1],
+              rotate: [0, 5, -5, 0]
+            }}
+            transition={{ duration: 2, repeat: Infinity }}
+          >
+            🏠
+          </motion.div>
+          
+          <motion.div
+            className="text-4xl mb-6"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+          >
+            ✨
+          </motion.div>
+          
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={step}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="text-center mb-8"
+            >
+              <div className="text-3xl mb-2">{steps[step].icon}</div>
+              <p className="text-white/80 text-sm">{steps[step].text}</p>
+            </motion.div>
+          </AnimatePresence>
+          
+          {/* Progress bar */}
+          <div className="w-64 h-2 bg-white/10 rounded-full overflow-hidden mb-4">
+            <motion.div
+              className="h-full bg-gradient-to-r from-purple-500 via-pink-500 to-gold rounded-full"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          
+          <p className="text-white/50 text-xs">{progress}%</p>
+        </motion.div>
+      );
+    };
+
+    // P4: Effect Image Result Screen
+    const EffectImageScreen = ({ userGroup, vsAnswers, personalityTitle, onRestart, onShare }) => {
+      const [activeRoom, setActiveRoom] = useState('living');
+      const [showDetails, setShowDetails] = useState(false);
+      
+      const rooms = [
+        { id: 'living', name: '客厅', icon: '🛋️' },
+        { id: 'bedroom', name: '卧室', icon: '🛏️' },
+        { id: 'kitchen', name: '厨房', icon: '🍳' }
+      ];
+      
+      const images = EFFECT_IMAGES[userGroup] || EFFECT_IMAGES.soft;
+      
+      const designTags = {
+        cool: ['极简线条', '金属质感', '冷色调', '几何元素'],
+        soft: ['原木温润', '柔和曲线', '暖白色调', '自然材质'],
+        rich: ['复古优雅', '深色木质', '丝绒质感', '黄铜点缀']
+      };
+      
+      const groupNames = { cool: "冷峻派", soft: "温润派", rich: "浓郁派" };
+      
+      return (
+        <motion.div 
+          className="absolute inset-0 z-50 flex flex-col bg-charcoal overflow-hidden"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+        >
+          {/* Header */}
+          <div className="pt-12 px-4 pb-4 bg-gradient-to-b from-charcoal to-transparent z-10">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <span className="text-xl">🎨</span>
+                <span className="text-white font-semibold text-sm">AI效果图</span>
+              </div>
+              <div className="px-3 py-1 bg-gold/20 rounded-full">
+                <span className="text-gold text-xs font-medium">{groupNames[userGroup]}</span>
+              </div>
+            </div>
+            <p className="text-white/60 text-xs">基于你的装修人格生成</p>
+          </div>
+          
+          {/* Main Image */}
+          <div className="flex-1 relative">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeRoom}
+                className="absolute inset-0"
+                initial={{ opacity: 0, scale: 1.05 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.3 }}
+              >
+                <img 
+                  src={images[activeRoom]}
+                  alt={rooms.find(r => r.id === activeRoom)?.name}
+                  className="w-full h-full object-cover"
+                />
+                
+                {/* Gradient overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-transparent to-transparent" />
+                
+                {/* AI Generated badge */}
+                <motion.div 
+                  className="absolute top-4 left-4 px-3 py-1.5 bg-black/50 backdrop-blur-sm rounded-full flex items-center gap-2"
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.3 }}
+                >
+                  <span className="text-sm">✨</span>
+                  <span className="text-white text-xs font-medium">AI生成</span>
+                </motion.div>
+                
+                {/* Design tags floating */}
+                <motion.div 
+                  className="absolute top-4 right-4 flex flex-col gap-2"
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.5 }}
+                >
+                  {designTags[userGroup].slice(0, 2).map((tag, i) => (
+                    <span 
+                      key={i}
+                      className="px-2 py-1 bg-white/20 backdrop-blur-sm rounded-full text-white text-xs text-right"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </motion.div>
+              </motion.div>
+            </AnimatePresence>
+            
+            {/* Room info overlay */}
+            <div className="absolute bottom-0 left-0 right-0 p-4">
+              <motion.div
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.4 }}
+              >
+                <h3 className="text-white text-xl font-bold mb-1">
+                  {rooms.find(r => r.id === activeRoom)?.icon} {rooms.find(r => r.id === activeRoom)?.name}
+                </h3>
+                <p className="text-white/70 text-sm">
+                  {activeRoom === 'living' && '开放式布局，融合' + (vsAnswers.Q2 === 'social' ? '社交聚会' : '独处放松') + '的理想空间'}
+                  {activeRoom === 'bedroom' && (vsAnswers.Q3 === 'atmosphere' ? '氛围感满分，让每一夜都是治愈时光' : '简洁实用，好打理的舒适卧室')}
+                  {activeRoom === 'kitchen' && (vsAnswers.Q1 === 'storage' ? '隐形收纳，台面永远整洁' : '开放式搁架，烹饪也是一种展示')}
+                </p>
+              </motion.div>
+            </div>
+          </div>
+          
+          {/* Room Tabs */}
+          <div className="px-4 py-3 bg-charcoal/95 backdrop-blur-sm">
+            <div className="flex gap-2 justify-center">
+              {rooms.map((room) => (
+                <motion.button
+                  key={room.id}
+                  onClick={() => setActiveRoom(room.id)}
+                  className={`px-4 py-2 rounded-full flex items-center gap-2 transition-all ${
+                    activeRoom === room.id 
+                      ? 'bg-gold text-charcoal font-semibold' 
+                      : 'bg-white/10 text-white/70'
+                  }`}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <span>{room.icon}</span>
+                  <span className="text-sm">{room.name}</span>
+                </motion.button>
+              ))}
+            </div>
+          </div>
+          
+          {/* Bottom Actions */}
+          <div className="px-4 py-4 pb-8 bg-charcoal space-y-3">
+            <div className="flex gap-3">
+              <motion.button
+                onClick={onShare}
+                className="flex-1 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold rounded-xl flex items-center justify-center gap-2"
+                whileTap={{ scale: 0.98 }}
+              >
+                <span>📤</span>
+                保存分享
+              </motion.button>
+              <motion.button
+                onClick={() => setShowDetails(true)}
+                className="flex-1 py-3 bg-white/10 text-white font-semibold rounded-xl flex items-center justify-center gap-2"
+                whileTap={{ scale: 0.98 }}
+              >
+                <span>📋</span>
+                设计清单
+              </motion.button>
+            </div>
+            
+            <motion.button
+              onClick={onRestart}
+              className="w-full py-3 text-white/50 text-sm"
+              whileTap={{ scale: 0.98 }}
+            >
+              重新测试 →
+            </motion.button>
+          </div>
+          
+          {/* Design Details Modal */}
+          <AnimatePresence>
+            {showDetails && (
+              <motion.div
+                className="absolute inset-0 z-50 bg-black/80 flex items-end"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setShowDetails(false)}
+              >
+                <motion.div
+                  className="bg-charcoal rounded-t-3xl p-6 w-full max-h-[70%] overflow-y-auto"
+                  initial={{ y: '100%' }}
+                  animate={{ y: 0 }}
+                  exit={{ y: '100%' }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="w-12 h-1 bg-white/20 rounded-full mx-auto mb-6" />
+                  
+                  <h3 className="text-white text-lg font-bold mb-4 flex items-center gap-2">
+                    <span>📋</span> 设计清单
+                  </h3>
+                  
+                  <div className="space-y-4">
+                    <div className="bg-white/5 rounded-xl p-4">
+                      <h4 className="text-gold text-sm font-semibold mb-2">🎨 整体风格</h4>
+                      <p className="text-white/80 text-sm">{groupNames[userGroup]} · {personalityTitle}</p>
+                    </div>
+                    
+                    <div className="bg-white/5 rounded-xl p-4">
+                      <h4 className="text-gold text-sm font-semibold mb-2">🛋️ 主要家具</h4>
+                      <div className="flex flex-wrap gap-2">
+                        {userGroup === 'cool' && ['极简沙发', '金属茶几', '线性灯具', '几何地毯'].map((item, i) => (
+                          <span key={i} className="px-2 py-1 bg-white/10 rounded text-white/70 text-xs">{item}</span>
+                        ))}
+                        {userGroup === 'soft' && ['布艺沙发', '原木茶几', '藤编灯具', '羊毛地毯'].map((item, i) => (
+                          <span key={i} className="px-2 py-1 bg-white/10 rounded text-white/70 text-xs">{item}</span>
+                        ))}
+                        {userGroup === 'rich' && ['丝绒沙发', '胡桃木茶几', '黄铜吊灯', '波斯地毯'].map((item, i) => (
+                          <span key={i} className="px-2 py-1 bg-white/10 rounded text-white/70 text-xs">{item}</span>
+                        ))}
+                      </div>
+                    </div>
+                    
+                    <div className="bg-white/5 rounded-xl p-4">
+                      <h4 className="text-gold text-sm font-semibold mb-2">🎨 色彩方案</h4>
+                      <div className="flex gap-3">
+                        {userGroup === 'cool' && ['#FFFFFF', '#2D3436', '#636E72', '#B2BEC3'].map((color, i) => (
+                          <div key={i} className="w-8 h-8 rounded-full border-2 border-white/20" style={{ background: color }} />
+                        ))}
+                        {userGroup === 'soft' && ['#FFF8F0', '#D4A574', '#8B7355', '#E8DDD4'].map((color, i) => (
+                          <div key={i} className="w-8 h-8 rounded-full border-2 border-white/20" style={{ background: color }} />
+                        ))}
+                        {userGroup === 'rich' && ['#2C3E50', '#8E6B3C', '#4A3728', '#C9A962'].map((color, i) => (
+                          <div key={i} className="w-8 h-8 rounded-full border-2 border-white/20" style={{ background: color }} />
+                        ))}
+                      </div>
+                    </div>
+                    
+                    <div className="bg-gradient-to-r from-gold/20 to-yellow-500/20 rounded-xl p-4 border border-gold/30">
+                      <p className="text-white text-sm text-center">
+                        想获取完整设计方案？<br/>
+                        <span className="text-gold font-semibold">联系设计师深度定制 →</span>
+                      </p>
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
+      );
+    };
+
+    // ==================== MAIN APP ====================
+    const App = () => {
+      const [phase, setPhase] = useState('welcome'); // welcome, p1, transition, p2, result, generating, effectImage
+      const [p1Stage, setP1Stage] = useState(1); // 1: 广角散射, 2: 动态验证
+      const [cards, setCards] = useState([...STAGE1_CARDS].reverse());
+      const [p1Likes, setP1Likes] = useState([]);
+      const [userGroup, setUserGroup] = useState('soft'); // cool, soft, rich
+      const [vsQuestionIndex, setVsQuestionIndex] = useState(0);
+      const [vsAnswers, setVsAnswers] = useState({});
+      const [personalityTitle, setPersonalityTitle] = useState('');
+      
+      // Calculate user group from P1 likes
+      const calculateGroup = useCallback((likes) => {
+        const groupCounts = { cool: 0, soft: 0, rich: 0 };
+        likes.forEach(card => {
+          groupCounts[card.group]++;
+        });
+        
+        const maxGroup = Object.entries(groupCounts).reduce((a, b) => 
+          a[1] > b[1] ? a : b
+        )[0];
+        
+        return maxGroup || 'soft';
+      }, []);
+      
+      const handleStart = () => {
+        setP1Stage(1);
+        setCards([...STAGE1_CARDS].reverse());
+        setPhase('p1');
+      };
+      
+      const handleP1CardSwipe = useCallback((direction, card) => {
+        if (direction === 'like') {
+          setP1Likes(prev => [...prev, card]);
+        }
+      }, []);
+      
+      // Stage1完成 → 动态生成Stage2卡片
+      const handleStageTransition = useCallback(() => {
+        const preference = calculateStage1Preference(p1Likes);
+        console.log('📊 Stage1偏好分析:', preference);
+        
+        const stage2Cards = generateStage2Cards(preference);
+        console.log('🎯 动态生成Stage2卡片:', stage2Cards.map(c => c.title));
+        
+        setCards([...stage2Cards].reverse());
+        setP1Stage(2);
+      }, [p1Likes]);
+      
+      // P1全部完成 → 进入过渡页
+      const handleP1Complete = useCallback(() => {
+        const group = calculateGroup(p1Likes);
+        setUserGroup(group);
+        setPhase('transition');
+      }, [p1Likes, calculateGroup]);
+      
+      const handleTransitionContinue = () => {
+        setPhase('p2');
+      };
+      
+      const handleVSSelect = useCallback((questionId, value) => {
+        setVsAnswers(prev => ({ ...prev, [questionId]: value }));
+        
+        const questions = VS_QUESTIONS[userGroup];
+        if (vsQuestionIndex < questions.length - 1) {
+          setVsQuestionIndex(prev => prev + 1);
+        } else {
+          setPhase('result');
+        }
+      }, [vsQuestionIndex, userGroup]);
+      
+      const handleCTA = () => {
+        // 计算人格标题用于P4
+        const prefix = PERSONALITY_CONFIG.prefix[userGroup];
+        const core = PERSONALITY_CONFIG.core[vsAnswers.Q2];
+        setPersonalityTitle(`${prefix}${core}`);
+        // 跳过户型选择，直接进入生成阶段
+        setPhase('generating');
+      };
+      
+      const handleGeneratingComplete = () => {
+        setPhase('effectImage');
+      };
+      
+      const handleShare = () => {
+        alert('📤 效果图已保存到相册！\n\n快去分享给朋友看看吧~');
+      };
+      
+      const handleRestart = () => {
+        setPhase('welcome');
+        setP1Stage(1);
+        setCards([...STAGE1_CARDS].reverse());
+        setP1Likes([]);
+        setUserGroup('soft');
+        setVsQuestionIndex(0);
+        setVsAnswers({});
+        setPersonalityTitle('');
+      };
+      
+      const vsQuestions = VS_QUESTIONS[userGroup] || VS_QUESTIONS.soft;
+      
+      return (
+        <div className="min-h-screen flex items-center justify-center p-4">
+          <div className="phone-frame">
+            <div className="phone-screen">
+              <div className="notch" />
+              
+              <AnimatePresence mode="wait">
+                {phase === 'welcome' && (
+                  <WelcomeScreen key="welcome" onStart={handleStart} />
+                )}
+                
+                {phase === 'p1' && (
+                  <StyleProbeScreen 
+                    key={`p1-stage${p1Stage}`}
+                    cards={cards}
+                    setCards={setCards}
+                    likes={p1Likes}
+                    stage={p1Stage}
+                    onCardSwipe={handleP1CardSwipe}
+                    onStageTransition={handleStageTransition}
+                    onComplete={handleP1Complete}
+                  />
+                )}
+                
+                {phase === 'transition' && (
+                  <TransitionScreen 
+                    key="transition"
+                    userGroup={userGroup}
+                    onContinue={handleTransitionContinue}
+                  />
+                )}
+                
+                {phase === 'p2' && (
+                  <VSQuestionScreen
+                    key={`p2-${vsQuestionIndex}`}
+                    question={vsQuestions[vsQuestionIndex]}
+                    questionIndex={vsQuestionIndex}
+                    totalQuestions={vsQuestions.length}
+                    userGroup={userGroup}
+                    onSelect={handleVSSelect}
+                  />
+                )}
+                
+                {phase === 'result' && (
+                  <ResultScreen 
+                    key="result"
+                    userGroup={userGroup}
+                    vsAnswers={vsAnswers}
+                    onCTA={handleCTA}
+                  />
+                )}
+                
+                {phase === 'generating' && (
+                  <GeneratingScreen 
+                    key="generating"
+                    onComplete={handleGeneratingComplete}
+                  />
+                )}
+                
+                {phase === 'effectImage' && (
+                  <EffectImageScreen 
+                    key="effectImage"
+                    userGroup={userGroup}
+                    vsAnswers={vsAnswers}
+                    personalityTitle={personalityTitle}
+                    onRestart={handleRestart}
+                    onShare={handleShare}
+                  />
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // ==================== RENDER ====================
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
+
